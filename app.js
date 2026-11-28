@@ -700,7 +700,7 @@
       for (var k = -2; k <= 2; k++) { var ln = new T.Mesh(new T.BoxGeometry(0.06, 0.02, 30), new T.MeshBasicMaterial({ color: 0xffffff })); ln.position.set(k * 1.2 + 0.6, 0.03, -8); sc.add(ln); }
       var wl = new T.Mesh(new T.BoxGeometry(60, 6, 1), new T.MeshStandardMaterial({ color: 0x2b3f6b })); wl.position.set(0, 3, -14); sc.add(wl);
       var gm = new T.MeshStandardMaterial({ color: 0xffc928 }); [-1.6, 1.6].forEach(function (x) { var p = new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 3, 12), gm); p.position.set(x, 1.5, -9); p.castShadow = true; sc.add(p); }); var bar = new T.Mesh(new T.BoxGeometry(3.4, 0.5, 0.12), gm); bar.position.set(0, 3, -9); sc.add(bar);
-      var A = S.human('ha', 0x1f6fd1, 0x1b2a55, 1.15, 'ready') || S.actor('male', 2.4), Z0 = 2.2, Z1 = -7.2, tz = Z0, run = false; A.obj.rotation.y = Math.PI; A.obj.position.set(0, 0, Z0); A.play('idle');
+      var A = S.human('ha', 0x1f6fd1, 0x1b2a55, 1.15, 'ready') || S.actor('male', 2.4), Z0 = 2.2, Z1 = -7.2, tz = Z0, run = false; window.__dbg = { A: A, S: S }; A.obj.rotation.y = Math.PI; A.obj.position.set(0, 0, Z0); A.play('idle');
       S.ups.push(function (dt) { var d = tz - A.obj.position.z; if (Math.abs(d) > 0.03) { A.obj.position.z += Math.sign(d) * Math.min(Math.abs(d), dt * 4.5); } else if (run) { run = false; A.play('idle'); } });
       return { el: S.el, step: function (ok, n, tot) { if (ok) { tz = Z0 + (Z1 - Z0) * n / tot; run = true; A.play('run'); if (n >= tot) setTimeout(function () { A.play('emote-yes', true); }, 1500); } else { A.play('fall', true); setTimeout(function () { if (!run) A.play('idle'); }, 1400); } } };
     }
