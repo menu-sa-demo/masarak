@@ -424,7 +424,7 @@
       }
       function show() {
         if (i >= qs.length) return end();
-        var q = qs[i]; left = 20;
+        var q = qs[i]; window.__q = q; left = 20;
         box.innerHTML = '<div class="gh"><span>سؤال ' + (i + 1) + ' من ' + qs.length + '</span><span>النقاط: <b>' + score + '</b></span><span>تتابع: <b>' + streak + '</b></span></div>' + (t3 ? '<div class="scn tug3 q3"></div>' : '') + '<div class="gtime"><i id="gtb"></i></div><div class="qtext gq">' + txt(q.t) + '</div><div class="gopts">' + q.o.map(function (o, k) { return '<button class="gopt" data-k="' + k + '"><span class="lt">' + L[k] + '</span><span>' + txt(o) + '</span></button>'; }).join('') + '</div><div id="gfb" class="gfb"></div>';
         clearTimers(); tm = every(function () { left -= 0.1; var b = $('#gtb'); if (b) b.style.width = Math.max(0, left / 20 * 100) + '%'; if (left <= 0) pick(-1); }, 100);
         box.querySelectorAll('.gopt').forEach(function (b) { b.onclick = function () { pick(+b.dataset.k); }; });
