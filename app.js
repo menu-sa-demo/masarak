@@ -483,7 +483,7 @@
           if (host && pl.length >= 2) $('#rgo').onclick = function () { var idx = shuffle(Q.map(function (_, k) { return k; })).slice(0, 10); ch.send({ type: 'broadcast', event: 'start', payload: { idx: idx } }); };
         }
         function begin(idx) {
-          if (started) return; started = true; sidx = idx; qs = idx.map(function (k) { return Q[k]; }); var old = scores || {}; scores = {}; players().forEach(function (p) { scores[p.id] = old[p.id] || { id: p.id, name: p.name, score: 0, n: 0, done: false }; }); Object.keys(old).forEach(function (k) { if (!scores[k] && old[k].done) scores[k] = old[k]; }); show();
+          if (started) return; started = true; sidx = idx; qs = idx.map(function (k) { return Q[k]; }); var old = scores || {}; scores = {}; players().forEach(function (p) { scores[p.id] = old[p.id] || { id: p.id, name: p.name, score: 0, n: 0, done: false }; }); Object.keys(old).forEach(function (k) { if (!scores[k] && old[k].done) scores[k] = old[k]; }); show(); try { ch.send({ type: 'broadcast', event: 'who', payload: {} }); } catch (e) {}
         }
         function push(done) { ch.send({ type: 'broadcast', event: 'score', payload: { id: uid, name: name, score: score, n: i, done: !!done } }); }
         function show() {
@@ -507,6 +507,7 @@
         ch.on('presence', { event: 'join' }, function () { if (started && qs) push(i >= qs.length); if (started && sidx) { var pl = players(); if (pl[0] && pl[0].id === uid) ch.send({ type: 'broadcast', event: 'start', payload: { idx: sidx } }); } })
           .on('presence', { event: 'sync' }, lobby)
           .on('broadcast', { event: 'start' }, function (m) { begin(m.payload.idx); })
+          .on('broadcast', { event: 'who' }, function () { if (started && qs) push(i >= qs.length); })
           .on('broadcast', { event: 'score' }, function (m) { var p = m.payload; scores[p.id] = p; if (over) return; var l = $('#rlive'); if (l) l.innerHTML = board(); else if (qs && i >= qs.length) finish(); })
           .subscribe(function (st) { if (st === 'SUBSCRIBED') ch.track({ name: name, host: host, at: Date.now() }); else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') box.innerHTML = '<p class="gn">تعذر الاتصال بالغرفة. جرّب تاني.</p><button class="btn" id="rb">رجوع</button>', $('#rb').onclick = race; });
       });
