@@ -416,7 +416,7 @@
     var box = $('#gbox');
     function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
     function quiz() {
-      var qs = shuffle(Q).slice(0, 10), i = 0, score = 0, streak = 0, left = 20, tm;
+      if (window.__3d === undefined) return load3d(function (m) { window.__m3 = m; quiz(); }); var t3 = window.__m3 ? quiz3d(window.__m3) : null; if (t3) { var mo = new MutationObserver(function () { var d = box.querySelector('.q3'); if (d && !d.firstChild) d.appendChild(t3.el); }); mo.observe(box, { childList: true }); } var qs = shuffle(Q).slice(0, 10), i = 0, score = 0, streak = 0, left = 20, tm;
       function end() {
         clearTimers(); var best = +localStorage.getItem('masarak_best') || 0; if (score > best) { best = score; try { localStorage.setItem('masarak_best', best); } catch (e) {} }
         box.innerHTML = '<div class="gres"><h3>خلصت التحدي</h3><div class="gscore">' + score + '</div><p class="sub">أعلى نتيجة ليك: ' + best + '</p><button class="btn y" id="gagain">العب تاني</button></div>';
@@ -425,12 +425,12 @@
       function show() {
         if (i >= qs.length) return end();
         var q = qs[i]; left = 20;
-        box.innerHTML = '<div class="gh"><span>سؤال ' + (i + 1) + ' من ' + qs.length + '</span><span>النقاط: <b>' + score + '</b></span><span>تتابع: <b>' + streak + '</b></span></div><div class="gtime"><i id="gtb"></i></div><div class="qtext gq">' + txt(q.t) + '</div><div class="gopts">' + q.o.map(function (o, k) { return '<button class="gopt" data-k="' + k + '"><span class="lt">' + L[k] + '</span><span>' + txt(o) + '</span></button>'; }).join('') + '</div><div id="gfb" class="gfb"></div>';
+        box.innerHTML = '<div class="gh"><span>سؤال ' + (i + 1) + ' من ' + qs.length + '</span><span>النقاط: <b>' + score + '</b></span><span>تتابع: <b>' + streak + '</b></span></div>' + (t3 ? '<div class="scn tug3 q3"></div>' : '') + '<div class="gtime"><i id="gtb"></i></div><div class="qtext gq">' + txt(q.t) + '</div><div class="gopts">' + q.o.map(function (o, k) { return '<button class="gopt" data-k="' + k + '"><span class="lt">' + L[k] + '</span><span>' + txt(o) + '</span></button>'; }).join('') + '</div><div id="gfb" class="gfb"></div>';
         clearTimers(); tm = every(function () { left -= 0.1; var b = $('#gtb'); if (b) b.style.width = Math.max(0, left / 20 * 100) + '%'; if (left <= 0) pick(-1); }, 100);
         box.querySelectorAll('.gopt').forEach(function (b) { b.onclick = function () { pick(+b.dataset.k); }; });
         function pick(k) {
           clearTimers(); var ok = k === q.a;
-          if (ok) { streak++; score += 10 + Math.round(left / 4) + Math.min(streak - 1, 5); } else streak = 0;
+          if (t3) t3.step(ok, i + 1, qs.length); if (ok) { streak++; score += 10 + Math.round(left / 4) + Math.min(streak - 1, 5); } else streak = 0;
           box.querySelectorAll('.gopt').forEach(function (b) { b.disabled = true; var bk = +b.dataset.k; if (bk === q.a) b.classList.add('ok'); else if (bk === k) b.classList.add('no'); });
           $('#gfb').innerHTML = (ok ? '<b class="gy">صح!</b> ' : (k < 0 ? '<b class="gn">الوقت خلص.</b> ' : '<b class="gn">غلط.</b> ')) + '<span>' + txt(q.s) + '</span><div><button class="btn y" id="gnx">' + (i + 1 >= qs.length ? 'النتيجة' : 'التالي') + '</button></div>';
           $('#gnx').onclick = function () { i++; show(); };
@@ -694,6 +694,15 @@
       }
       S.ups.push(function (dt) { clk += dt; cars.forEach(function (o, k) { var dx = (tgt[k] - o.g.position.x) * Math.min(1, dt * 3); o.g.position.x += dx; o.wh.forEach(function (w) { w.rotation.y += dx * 4.5; }); o.g.position.y = k === wn ? Math.abs(Math.sin(clk * 6)) * 0.5 : 0; }); });
       return { el: S.el, set: function (p, goal) { for (var k = 0; k < N; k++) tgt[k] = X0 + (p[k] / goal) * (X1 - X0); }, win: function (w) { wn = w; } };
+    }
+    function quiz3d(m) {
+      var S = scene3(m, 900, 300, 0xcfe8ff), T = S.T, sc = S.sc; S.cam.position.set(0, 2.2, 6.2); S.cam.lookAt(0, 1.1, -3); ground3(S, '#c4573a', '#b84f33', -14);
+      for (var k = -2; k <= 2; k++) { var ln = new T.Mesh(new T.BoxGeometry(0.06, 0.02, 30), new T.MeshBasicMaterial({ color: 0xffffff })); ln.position.set(k * 1.2 + 0.6, 0.03, -8); sc.add(ln); }
+      var wl = new T.Mesh(new T.BoxGeometry(60, 6, 1), new T.MeshStandardMaterial({ color: 0x2b3f6b })); wl.position.set(0, 3, -14); sc.add(wl);
+      var gm = new T.MeshStandardMaterial({ color: 0xffc928 }); [-1.6, 1.6].forEach(function (x) { var p = new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 3, 12), gm); p.position.set(x, 1.5, -9); p.castShadow = true; sc.add(p); }); var bar = new T.Mesh(new T.BoxGeometry(3.4, 0.5, 0.12), gm); bar.position.set(0, 3, -9); sc.add(bar);
+      var A = S.human('ha', 0x1f6fd1, 0x1b2a55, 1.15, 'ready') || S.actor('male', 2.4), Z0 = 2.2, Z1 = -7.2, tz = Z0, run = false; A.obj.rotation.y = Math.PI; A.obj.position.set(0, 0, Z0); A.play('idle');
+      S.ups.push(function (dt) { var d = tz - A.obj.position.z; if (Math.abs(d) > 0.03) { A.obj.position.z += Math.sign(d) * Math.min(Math.abs(d), dt * 4.5); } else if (run) { run = false; A.play('idle'); } });
+      return { el: S.el, step: function (ok, n, tot) { if (ok) { tz = Z0 + (Z1 - Z0) * n / tot; run = true; A.play('run'); if (n >= tot) setTimeout(function () { A.play('emote-yes', true); }, 1500); } else { A.play('fall', true); setTimeout(function () { if (!run) A.play('idle'); }, 1400); } } };
     }
     function shootGame(kind, _l) {
       var pen = kind === 'pen', bsk = kind === 'bsk', qs = shuffle(Q).slice(0, 10), i = 0, goals = 0, streak = 0, pts = 0, g3 = null;
