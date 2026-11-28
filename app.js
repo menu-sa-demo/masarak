@@ -483,7 +483,7 @@
           if (host && pl.length >= 2) $('#rgo').onclick = function () { var idx = shuffle(Q.map(function (_, k) { return k; })).slice(0, 10); ch.send({ type: 'broadcast', event: 'start', payload: { idx: idx } }); };
         }
         function begin(idx) {
-          if (started) return; started = true; sidx = idx; qs = idx.map(function (k) { return Q[k]; }); scores = {}; players().forEach(function (p) { scores[p.id] = { id: p.id, name: p.name, score: 0, n: 0, done: false }; }); show();
+          if (started) return; started = true; sidx = idx; qs = idx.map(function (k) { return Q[k]; }); var old = scores || {}; scores = {}; players().forEach(function (p) { scores[p.id] = old[p.id] || { id: p.id, name: p.name, score: 0, n: 0, done: false }; }); Object.keys(old).forEach(function (k) { if (!scores[k] && old[k].done) scores[k] = old[k]; }); show();
         }
         function push(done) { ch.send({ type: 'broadcast', event: 'score', payload: { id: uid, name: name, score: score, n: i, done: !!done } }); }
         function show() {
